@@ -36,6 +36,12 @@
     <!-- シナリオ選択 -->
     <section class="panel panel-left" id="panel-left">
       <button class="btn btn-ghost panel-close mobile-only" id="btn-close-left" aria-label="閉じる">✕ 閉じる</button>
+      <h2>表示モード</h2>
+      <div class="btn-group" id="viewmode-buttons">
+        <button class="btn viewmode-btn active" data-viewmode="internal">内部構造</button>
+        <button class="btn viewmode-btn" data-viewmode="exterior">外観</button>
+      </div>
+
       <h2>シナリオ</h2>
       <div class="btn-group vertical" id="scenario-buttons">
         <button class="btn scenario-btn active" data-scenario="normal">① 正常運転</button>

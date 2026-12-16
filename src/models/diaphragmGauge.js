@@ -40,6 +40,10 @@ export class DiaphragmGauge {
     this._buildWarningHighlight();
     this._buildLiquidParticles();
     this._buildLeakParticles();
+    this._buildExteriorShell();
+
+    this.viewMode = "internal";
+    this.setViewMode("internal");
   }
 
   // ---------------------------------------------------------------------
@@ -114,6 +118,25 @@ export class DiaphragmGauge {
         color: 0x00ff00,
         transparent: true,
         opacity: 0,
+      }),
+      exteriorCase: new THREE.MeshStandardMaterial({
+        color: 0x14161a,
+        metalness: 0.4,
+        roughness: 0.45,
+      }),
+      exteriorGlass: new THREE.MeshPhysicalMaterial({
+        color: 0xeaf6ff,
+        metalness: 0,
+        roughness: 0.05,
+        transmission: 0.95,
+        transparent: true,
+        opacity: 0.35,
+        side: THREE.DoubleSide,
+      }),
+      exteriorStainless: new THREE.MeshStandardMaterial({
+        color: 0xd8dde3,
+        metalness: 0.9,
+        roughness: 0.2,
       }),
     };
   }
@@ -435,6 +458,122 @@ export class DiaphragmGauge {
     });
     this.leakParticles = new THREE.Points(geo, mat);
     this.group.add(this.leakParticles);
+  }
+
+  // ---------------------------------------------------------------------
+  // 外観モデル（実機の見た目: 黒ケース＋ステンレスフランジ＋直結ネック）
+  // 文字盤・指針・警告リング・プロセス接続部は内部/外観の両モードで共用。
+  // ---------------------------------------------------------------------
+  _buildExteriorShell() {
+    const headY = this.headY;
+    const x = 0.1; // 文字盤(dial)と中心を揃えるオフセット
+    const g = new THREE.Group();
+    g.name = "exteriorShell";
+
+    // --- ケース本体（ブルドン管機構を覆う黒いケース） ---
+    const caseDepth = 0.5;
+    const caseZ = 0.15;
+    const caseRadius = 0.62;
+    const exteriorCase = new THREE.Mesh(
+      new THREE.CylinderGeometry(caseRadius, caseRadius, caseDepth, 40),
+      this.mat.exteriorCase
+    );
+    exteriorCase.rotation.x = Math.PI / 2;
+    exteriorCase.position.set(x, headY, caseZ);
+    g.add(exteriorCase);
+
+    // --- ガラス窓（文字盤より手前） ---
+    const glass = new THREE.Mesh(
+      new THREE.CircleGeometry(caseRadius * 0.9, 40),
+      this.mat.exteriorGlass
+    );
+    glass.position.set(x, headY, 0.47);
+    g.add(glass);
+
+    // --- ベゼル（ガラス窓の縁） ---
+    const bezel = new THREE.Mesh(
+      new THREE.RingGeometry(caseRadius * 0.92, caseRadius * 1.04, 48),
+      this.mat.exteriorCase
+    );
+    bezel.position.set(x, headY, 0.48);
+    g.add(bezel);
+
+    // --- ケース下端〜フランジを繋ぐ直結ネック ---
+    const caseBottomY = headY - caseRadius;
+    const flangeY = -0.56;
+    const flangeThickness = 0.08;
+    const neckTopY = caseBottomY;
+    const neckBottomY = flangeY + flangeThickness / 2;
+    const neckHeight = Math.max(0.05, neckTopY - neckBottomY);
+    const neck = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.13, 0.13, neckHeight, 24),
+      this.mat.exteriorStainless
+    );
+    neck.position.set(x, (neckTopY + neckBottomY) / 2, caseZ);
+    g.add(neck);
+
+    // --- ダイアフラムハウジング本体（密閉ケース、断面カットなし） ---
+    const housingHeight = this.diaphragmHousingHeight;
+    const housingBody = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.5, 0.42, housingHeight, 32),
+      this.mat.exteriorStainless
+    );
+    housingBody.position.set(x, this.diaphragmBaseYRef + housingHeight / 2, 0);
+    g.add(housingBody);
+
+    // --- フランジ＋六角ボルト（画像のような直結シール形状） ---
+    const flange = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.62, 0.62, flangeThickness, 48),
+      this.mat.exteriorStainless
+    );
+    flange.position.set(x, flangeY, 0);
+    g.add(flange);
+
+    const boltCount = 6;
+    for (let i = 0; i < boltCount; i++) {
+      const a = (i / boltCount) * Math.PI * 2;
+      const bolt = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.07, 0.07, 0.1, 6),
+        this.mat.exteriorStainless
+      );
+      bolt.position.set(
+        x + Math.cos(a) * 0.52,
+        flangeY,
+        Math.sin(a) * 0.52
+      );
+      g.add(bolt);
+    }
+
+    this.exteriorShell = g;
+    this.group.add(g);
+  }
+
+  /**
+   * 表示モードを切り替える（"internal" = 断面構造 / "exterior" = 実機外観）。
+   * 文字盤・指針・警告リング・プロセス接続部・リークしぶきは両モード共通で表示する。
+   */
+  setViewMode(mode) {
+    const exterior = mode === "exterior";
+    this.viewMode = exterior ? "exterior" : "internal";
+
+    const internalOnly = [
+      this.diaphragmHousing,
+      this.liquidChamber,
+      this.sedimentLayer,
+      this.diaphragm,
+      this.capillaryTube,
+      this.headCase,
+      this.bourdonTubeMesh,
+      this.linkArm,
+      this.sectorGear,
+      this.pinionGear,
+      this.liquidParticles,
+    ];
+    internalOnly.forEach((obj) => {
+      if (obj) obj.visible = !exterior;
+    });
+
+    if (this.exteriorShell) this.exteriorShell.visible = exterior;
   }
 
   // =======================================================================

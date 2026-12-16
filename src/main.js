@@ -85,6 +85,7 @@ const simSecondary = new ScenarioSimulator(); // 経年劣化比較の「点検�
 const hudRoot = document.getElementById("hud-root");
 const btnRecordMode = document.getElementById("btn-record-mode");
 const scenarioButtons = Array.from(document.querySelectorAll(".scenario-btn"));
+const viewModeButtons = Array.from(document.querySelectorAll(".viewmode-btn"));
 const camButtons = Array.from(document.querySelectorAll(".cam-btn"));
 const pressureSlider = document.getElementById("pressure-slider");
 const pressureValueLabel = document.getElementById("pressure-value");
@@ -113,6 +114,7 @@ const statusJudgment = document.getElementById("status-judgment");
 // ---------------------------------------------------------------------
 const appState = {
   scenario: "normal",
+  viewMode: "internal",
   linePressure: 0.5,
   timeScale: 1,
   agingDays: 0,
@@ -143,6 +145,17 @@ btnToggleRight.addEventListener("click", () => {
 btnCloseLeft.addEventListener("click", closePanels);
 btnCloseRight.addEventListener("click", closePanels);
 panelBackdrop.addEventListener("click", closePanels);
+
+// --- 表示モード切替（内部構造／外観） ---
+viewModeButtons.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    appState.viewMode = btn.dataset.viewmode;
+    setActiveButton(viewModeButtons, (b) => b === btn);
+    gaugePrimary.setViewMode(appState.viewMode);
+    gaugeSecondary.setViewMode(appState.viewMode);
+    closePanels();
+  });
+});
 
 // --- シナリオ切替 ---
 scenarioButtons.forEach((btn) => {

@@ -33,6 +33,32 @@ html, body {
   width: 100%;
   height: 100%;
   display: block;
+  touch-action: none;
+}
+
+.mobile-only {
+  display: none;
+}
+
+.panel-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+  z-index: 15;
+}
+
+.panel-backdrop.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.panel-close {
+  width: 100%;
+  margin-bottom: 10px;
+  text-align: center;
 }
 
 .hud {
@@ -48,6 +74,10 @@ html, body {
     "bottom bottom bottom";
   gap: 12px;
   padding: 12px;
+  padding-top: calc(12px + env(safe-area-inset-top));
+  padding-bottom: calc(12px + env(safe-area-inset-bottom));
+  padding-left: calc(12px + env(safe-area-inset-left));
+  padding-right: calc(12px + env(safe-area-inset-right));
   transition: opacity 0.3s ease;
 }
 
@@ -71,6 +101,21 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 10px;
+}
+
+.top-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
 }
 
 .panel-top h1 {
@@ -79,6 +124,9 @@ html, body {
   font-weight: 600;
   letter-spacing: 0.02em;
   color: var(--accent-strong);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .panel-left {
@@ -219,4 +267,140 @@ h2:first-child {
 
 .status-value.ok {
   color: var(--ok);
+}
+
+/* =====================================================================
+   モバイル（iPhone等スマートフォン）向けレイアウト
+   - 左右パネルはスライドインするドロワーに変更
+   - タイトルは省略、ボタンはタップしやすいサイズに拡大
+   - ステータス表示は2x2グリッドに変更
+   ===================================================================== */
+@media (max-width: 860px) {
+  :root {
+    font-size: 14px;
+  }
+
+  .mobile-only {
+    display: inline-flex;
+  }
+
+  .hud {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr auto;
+    grid-template-areas:
+      "top"
+      "."
+      "bottom";
+    gap: 8px;
+    padding: 8px;
+    padding-top: calc(8px + env(safe-area-inset-top));
+    padding-bottom: calc(8px + env(safe-area-inset-bottom));
+    padding-left: calc(8px + env(safe-area-inset-left));
+    padding-right: calc(8px + env(safe-area-inset-right));
+  }
+
+  .panel-top {
+    padding: 10px 12px;
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+
+  .top-left {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .top-actions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .panel-top h1 {
+    font-size: 13px;
+  }
+
+  .top-actions .btn {
+    font-size: 11px;
+    padding: 9px 8px;
+    white-space: nowrap;
+  }
+
+  /* 左右パネルは画面外からスライドインするドロワーに */
+  .panel-left,
+  .panel-right {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    width: min(82vw, 320px);
+    max-height: 100%;
+    border-radius: 0;
+    z-index: 20;
+    overflow-y: auto;
+    padding-top: calc(14px + env(safe-area-inset-top));
+    padding-bottom: calc(14px + env(safe-area-inset-bottom));
+    transition: transform 0.28s ease;
+  }
+
+  .panel-left {
+    left: 0;
+    padding-left: calc(16px + env(safe-area-inset-left));
+    transform: translateX(-105%);
+  }
+
+  .panel-right {
+    right: 0;
+    padding-right: calc(16px + env(safe-area-inset-right));
+    transform: translateX(105%);
+  }
+
+  .panel-left.open,
+  .panel-right.open {
+    transform: translateX(0);
+  }
+
+  .panel-bottom {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .status-item {
+    min-width: 0;
+  }
+
+  .status-label {
+    font-size: 10px;
+  }
+
+  .status-value {
+    font-size: 16px;
+  }
+
+  /* タップしやすいようボタン・スライダーを拡大 */
+  .btn {
+    padding: 12px 12px;
+    font-size: 14px;
+    min-height: 44px;
+  }
+
+  .field input[type="range"] {
+    height: 28px;
+  }
+
+  .field select {
+    padding: 10px;
+    min-height: 44px;
+  }
+}
+
+/* さらに狭い画面（iPhone SE等）向けの微調整 */
+@media (max-width: 380px) {
+  .panel-top h1 {
+    font-size: 12px;
+  }
+
+  .status-value {
+    font-size: 14px;
+  }
 }

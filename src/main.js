@@ -95,6 +95,14 @@ const agingDaysValueLabel = document.getElementById("aging-days-value");
 const agingInspectedCheckbox = document.getElementById("aging-inspected");
 const btnAgingPlay = document.getElementById("btn-aging-play");
 
+const panelLeft = document.getElementById("panel-left");
+const panelRight = document.getElementById("panel-right");
+const panelBackdrop = document.getElementById("panel-backdrop");
+const btnToggleLeft = document.getElementById("btn-toggle-left");
+const btnToggleRight = document.getElementById("btn-toggle-right");
+const btnCloseLeft = document.getElementById("btn-close-left");
+const btnCloseRight = document.getElementById("btn-close-right");
+
 const statusReal = document.getElementById("status-real");
 const statusIndicated = document.getElementById("status-indicated");
 const statusError = document.getElementById("status-error");
@@ -116,6 +124,26 @@ function setActiveButton(buttons, matchFn) {
   buttons.forEach((b) => b.classList.toggle("active", matchFn(b)));
 }
 
+// --- モバイル用スライドパネル（☰設定 / 📷カメラ） ---
+function closePanels() {
+  panelLeft.classList.remove("open");
+  panelRight.classList.remove("open");
+  panelBackdrop.classList.remove("visible");
+}
+btnToggleLeft.addEventListener("click", () => {
+  panelLeft.classList.add("open");
+  panelRight.classList.remove("open");
+  panelBackdrop.classList.add("visible");
+});
+btnToggleRight.addEventListener("click", () => {
+  panelRight.classList.add("open");
+  panelLeft.classList.remove("open");
+  panelBackdrop.classList.add("visible");
+});
+btnCloseLeft.addEventListener("click", closePanels);
+btnCloseRight.addEventListener("click", closePanels);
+panelBackdrop.addEventListener("click", closePanels);
+
 // --- シナリオ切替 ---
 scenarioButtons.forEach((btn) => {
   btn.addEventListener("click", () => {
@@ -126,6 +154,7 @@ scenarioButtons.forEach((btn) => {
     gaugePrimary.group.position.x = appState.scenario === "aging" ? -0.9 : 0;
     simPrimary.reset();
     simSecondary.reset();
+    closePanels();
   });
 });
 
@@ -188,6 +217,7 @@ camButtons.forEach((btn) => {
   btn.addEventListener("click", () => {
     setActiveButton(camButtons, (b) => b === btn);
     flyCameraTo(btn.dataset.cam);
+    closePanels();
   });
 });
 

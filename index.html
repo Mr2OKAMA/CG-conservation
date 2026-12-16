@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
 <title>隔膜式圧力計 3DCG断面シミュレーション</title>
 <link rel="stylesheet" href="./style.css" />
 <script type="importmap">
@@ -20,14 +20,22 @@
   <div id="hud-root" class="hud">
     <!-- タイトルバー -->
     <header class="panel panel-top">
-      <h1>隔膜式圧力計 内部構造シミュレーション</h1>
+      <div class="top-left">
+        <button id="btn-toggle-left" class="btn btn-ghost mobile-only" aria-label="シナリオ・パラメータを開く">☰ 設定</button>
+        <h1>隔膜式圧力計 内部構造シミュレーション</h1>
+      </div>
       <div class="top-actions">
+        <button id="btn-toggle-right" class="btn btn-ghost mobile-only" aria-label="カメラ設定を開く">📷 カメラ</button>
         <button id="btn-record-mode" class="btn btn-ghost" title="UIを隠して撮影用画面にします">🎥 撮影モード</button>
       </div>
     </header>
 
+    <!-- パネル開閉時の背景オーバーレイ（モバイル用） -->
+    <div id="panel-backdrop" class="panel-backdrop"></div>
+
     <!-- シナリオ選択 -->
-    <section class="panel panel-left">
+    <section class="panel panel-left" id="panel-left">
+      <button class="btn btn-ghost panel-close mobile-only" id="btn-close-left" aria-label="閉じる">✕ 閉じる</button>
       <h2>シナリオ</h2>
       <div class="btn-group vertical" id="scenario-buttons">
         <button class="btn scenario-btn active" data-scenario="normal">① 正常運転</button>
@@ -66,7 +74,8 @@
     </section>
 
     <!-- カメラプリセット -->
-    <section class="panel panel-right">
+    <section class="panel panel-right" id="panel-right">
+      <button class="btn btn-ghost panel-close mobile-only" id="btn-close-right" aria-label="閉じる">✕ 閉じる</button>
       <h2>カメラ</h2>
       <div class="btn-group vertical" id="camera-buttons">
         <button class="btn cam-btn" data-cam="overview">全体表示</button>

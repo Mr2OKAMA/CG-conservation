@@ -1,5 +1,7 @@
 # CG-conservation
 
+🔗 **公開ページ（GitHub Pages）**: https://mr2okama.github.io/CG-conservation/
+
 機械設備点検の教育・解説動画（シミュレーション動画）向けに作成した、ブラウザで動作するインタラクティブな3DCG断面アニメーションWebアプリです。
 
 第1弾として「隔膜式圧力計（Diaphragm Pressure Gauge）」の内部構造と、メンテナンス不足による劣化・異常挙動を3DCGでシミュレーションします。Three.jsを用いたES Modules構成で、ビルドツールなしにブラウザで直接実行できます。

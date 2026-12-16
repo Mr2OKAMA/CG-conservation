@@ -6,8 +6,8 @@
 
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { DiaphragmGauge } from "./models/diaphragmGauge.js";
-import { ScenarioSimulator } from "./simulation/scenarios.js";
+import { DiaphragmGauge } from "./models/diaphragmGauge.js?v=2";
+import { ScenarioSimulator } from "./simulation/scenarios.js?v=2";
 
 // ---------------------------------------------------------------------
 // レンダラー / シーン / カメラ
